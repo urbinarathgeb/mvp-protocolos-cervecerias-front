@@ -2,7 +2,8 @@
   height: 100%;
   width: 100%;
   background-size: cover;
-  background-image: url(https://images.unsplash.com/photo-1484242857719-4b9144542727?ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1280&q=80);
+  background-position: bottom;
+  background-image: url(https://img.freepik.com/foto-gratis/cerveza-celebracion-oktoberfest-naturaleza-muerta_23-2151640008.jpg?t=st=1764645213~exp=1764648813~hmac=d42e7eabf0964176b158cd409cfd22f4f926ab332c0f013ac77fde43719c50cf&w=1060);
 }
 
 .form {

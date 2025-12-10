@@ -7,6 +7,12 @@
     light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
 }
 
+.logoText {
+  font-weight: 700;
+  font-size: var(--mantine-font-size-lg);
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+}
+
 .link {
   display: flex;
   align-items: center;

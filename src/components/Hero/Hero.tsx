@@ -19,7 +19,7 @@ const Hero = () => {
         </h1>
 
         <Text className={classes.description} color="dimmed">
-          El lugar donde ncontrarás todo lo que necesitas para que tu cerveza
+          El lugar donde encontrarás todo lo que necesitas para que tu cerveza
           sea la mejor.
         </Text>
       </Container>

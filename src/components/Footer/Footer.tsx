@@ -1,6 +1,7 @@
-import { Anchor, Container, Group } from '@mantine/core';
-import { MantineLogo } from '@mantinex/mantine-logo';
+import { Anchor, Container, Group, Text } from '@mantine/core';
 import classes from './Footer.module.css';
+import duffBeer from '../../assets/duff-beer.svg';
+import { Link } from 'react-router-dom';
 
 const links = [
   { link: '#', label: 'Contact' },
@@ -23,7 +24,12 @@ const Footer = () => {
   return (
     <div className={classes.footer}>
       <Container className={classes.inner}>
-        <MantineLogo size={28} />
+        <Link to="/" style={{ textDecoration: 'none' }}>
+          <Group align="center" gap={0}>
+            <img src={duffBeer} alt="Logo cerveza" width={30} />
+            <Text className={classes.logoText}>PCA</Text>
+          </Group>
+        </Link>
         <Group className={classes.links}>{items}</Group>
       </Container>
     </div>
