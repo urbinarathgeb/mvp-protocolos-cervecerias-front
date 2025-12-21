@@ -1,37 +1,38 @@
 import { useState, useEffect } from 'react';
-import { Title, Container, Text, Button } from '@mantine/core';
+import { Container, Text, Loader, Center } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
+import AdminDashboard from './AdminDashboard';
+import UserDashboard from './UserDashboard';
 
-const UserDashboard = () => {
-  const [userName, setUserName] = useState('...'); // Estado inicial
-  const [userRole, setUserRole] = useState(''); // Estado inicial
+const Dashboard = () => {
+  const [userName, setUserName] = useState('');
+  const [userRole, setUserRole] = useState('');
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchUserData = async () => {
       const token = localStorage.getItem('authToken');
 
       if (!token) {
-        // Si no hay token, redirigir al login (aunque ProtectedRoute ya debería hacerlo)
         setLoading(false);
         return;
       }
 
       try {
-        const response = await fetch('http://localhost:3000/user', {
+        const response = await fetch('http://localhost:3000/api/user', {
           headers: {
-            // Enviamos el Token para que el backend nos identifique
             Authorization: `Bearer ${token}`,
           },
         });
 
         if (response.ok) {
           const data = await response.json();
-          setUserName(data.name); // <--- Guardamos el nombre dinámico
-          setUserRole(data.role); // <--- Guardamos el rol dinámico
+          setUserName(data.name);
+          setUserRole(data.role);
         } else {
-          // Manejar error (ej. token expirado o inválido)
           console.error('Error al obtener datos del usuario:', response.status);
+          // Opcional: manejar redirección si el token es inválido
         }
       } catch (error) {
         console.error('Error de conexión:', error);
@@ -41,48 +42,46 @@ const UserDashboard = () => {
     };
 
     fetchUserData();
-  }, []); // Se ejecuta solo una vez al montar el componente
-
-  const navigate = useNavigate();
+  }, []);
 
   const handleLogout = () => {
-    // Eliminar el token de sesión
     localStorage.removeItem('authToken');
-    // Redirigir al login
     navigate('/login');
   };
 
-  // return (
-  //   <Container size="md" mt="xl">
-  //     <Title order={1}>Bienvenido, {userName}!</Title>
-  //     <Text mt="md">
-  //       Has iniciado sesión exitosamente. Aquí es donde irá la lógica para crear
-  //       y ver protocolos.
-  //     </Text>
-  //     <Button color="red" mt="lg" onClick={handleLogout}>
-  //       Cerrar Sesión
-  //     </Button>
-  //   </Container>
-  // );
-  // 💡 Renderizado condicional
   if (loading) {
     return (
       <Container mt="xl">
-        <Text>Cargando datos...</Text>
+        <Center>
+          <Loader size="xl" />
+        </Center>
+        <Center mt="md">
+          <Text>Cargando datos...</Text>
+        </Center>
       </Container>
     );
   }
 
+  // Renderizado condicional basado en el rol
+  if (userRole === 'admin') {
+    return <AdminDashboard userName={userName} onLogout={handleLogout} />;
+  }
+
+  if (userRole === 'user') {
+    return <UserDashboard userName={userName} onLogout={handleLogout} />;
+  }
+
+  // Fallback por si el rol no coincide o no hay datos
   return (
-    <Container size="md" mt="xl">
-      {/* Usamos el estado 'userName' aquí */}
-      <Title order={1}>Bienvenido, {userName}!</Title>
-      <Text mt="md">Tu rol es: {userRole}</Text>
-      <Button color="red" mt="lg" onClick={handleLogout}>
-        Cerrar Sesión
-      </Button>
+    <Container mt="xl">
+      <Text c="red">
+        Error: No se pudo determinar el rol del usuario o no tienes permisos.
+      </Text>
+      <Text size="sm" c="dimmed">
+        Rol detectado: {userRole || 'Ninguno'}
+      </Text>
     </Container>
   );
 };
 
-export default UserDashboard;
+export default Dashboard;
