@@ -28,7 +28,7 @@ const Dashboard = () => {
 
         if (response.ok) {
           const data = await response.json();
-          setUserName(data.name);
+          setUserName(data.brewery_email);
           setUserRole(data.role);
         } else {
           console.error('Error al obtener datos del usuario:', response.status);
