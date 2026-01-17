@@ -13,10 +13,14 @@ import { IconTrash, IconPencil } from '@tabler/icons-react';
 import { EditUserModal } from './EditUserModal';
 
 interface User {
-  id: string;
-  name: string;
-  email: string;
+  id: number;
+  brewery_name: string;
+  brewery_email: string;
   role: string;
+  address: string;
+  commune: string;
+  phone_number: string;
+  website: string;
 }
 
 export const UsersList = () => {
@@ -61,6 +65,7 @@ export const UsersList = () => {
   const openEditModal = (user: User) => {
     setEditingUser(user);
     setEditModalOpen(true);
+    console.log(user);
   };
 
   const openDeleteModal = (user: User) => {
@@ -80,7 +85,7 @@ export const UsersList = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       if (response.ok) {
@@ -115,15 +120,23 @@ export const UsersList = () => {
             <Table.Th>Nombre</Table.Th>
             <Table.Th>Email</Table.Th>
             <Table.Th>Rol</Table.Th>
+            <Table.Th>Direccion</Table.Th>
+            <Table.Th>Comuna</Table.Th>
+            <Table.Th>Telefono</Table.Th>
+            <Table.Th>Sitio Web</Table.Th>
             <Table.Th>Acciones</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
           {users.map((user) => (
             <Table.Tr key={user.id}>
-              <Table.Td>{user.name}</Table.Td>
-              <Table.Td>{user.email}</Table.Td>
+              <Table.Td>{user.brewery_name}</Table.Td>
+              <Table.Td>{user.brewery_email}</Table.Td>
               <Table.Td>{user.role}</Table.Td>
+              <Table.Td>{user.address}</Table.Td>
+              <Table.Td>{user.commune}</Table.Td>
+              <Table.Td>{user.phone_number}</Table.Td>
+              <Table.Td>{user.website}</Table.Td>
               <Table.Td>
                 <Group gap="xs">
                   <ActionIcon
@@ -168,7 +181,7 @@ export const UsersList = () => {
       >
         <Text>
           ¿Estás seguro de que deseas eliminar al usuario{' '}
-          <strong>{userToDelete?.name}</strong>?
+          <strong>{userToDelete?.brewery_name}</strong>?
         </Text>
         <Group mt="xl" justify="flex-end">
           <Button variant="default" onClick={() => setDeleteModalOpen(false)}>

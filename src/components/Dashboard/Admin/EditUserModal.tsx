@@ -10,10 +10,14 @@ import {
 } from '@mantine/core';
 
 interface User {
-  id: string;
-  name: string;
-  email: string;
+  id: number;
+  brewery_name: string;
+  brewery_email: string;
   role: string;
+  address: string;
+  commune: string;
+  phone_number: string;
+  website: string;
 }
 
 interface EditUserModalProps {
@@ -30,9 +34,13 @@ export const EditUserModal = ({
   onUserUpdated,
 }: EditUserModalProps) => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    brewery_name: '',
+    brewery_email: '',
     role: 'user',
+    address: '',
+    commune: '',
+    phone_number: '',
+    website: '',
   });
   const [loading, setLoading] = useState(false);
   const [notification, setNotification] = useState<{
@@ -43,9 +51,13 @@ export const EditUserModal = ({
   useEffect(() => {
     if (user) {
       setFormData({
-        name: user.name,
-        email: user.email,
+        brewery_name: user.brewery_name,
+        brewery_email: user.brewery_email,
         role: user.role,
+        address: user.address,
+        commune: user.commune,
+        phone_number: user.phone_number,
+        website: user.website,
       });
       setNotification(null);
     }
@@ -71,7 +83,7 @@ export const EditUserModal = ({
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(formData),
-        }
+        },
       );
 
       if (response.ok) {
@@ -110,15 +122,53 @@ export const EditUserModal = ({
       <Stack>
         <TextInput
           label="Nombre"
-          value={formData.name}
-          onChange={(event) => handleChange('name', event.currentTarget.value)}
+          value={formData.brewery_name}
+          onChange={(event) =>
+            handleChange('brewery_name', event.currentTarget.value)
+          }
           required
         />
         <TextInput
           label="Email"
-          value={formData.email}
-          onChange={(event) => handleChange('email', event.currentTarget.value)}
+          value={formData.brewery_email}
+          onChange={(event) =>
+            handleChange('brewery_email', event.currentTarget.value)
+          }
           required
+        />
+        <TextInput
+          label="Dirección"
+          value={formData.address}
+          onChange={(event) =>
+            handleChange('address', event.currentTarget.value)
+          }
+          required
+        />
+
+        <TextInput
+          label="Comuna"
+          value={formData.commune}
+          onChange={(event) =>
+            handleChange('commune', event.currentTarget.value)
+          }
+          required
+        />
+
+        <TextInput
+          label="Telefono"
+          value={formData.phone_number}
+          onChange={(event) =>
+            handleChange('phone_number', event.currentTarget.value)
+          }
+          required
+        />
+
+        <TextInput
+          label="Sitio web"
+          value={formData.website}
+          onChange={(event) =>
+            handleChange('website', event.currentTarget.value)
+          }
         />
         <Select
           label="Rol"
