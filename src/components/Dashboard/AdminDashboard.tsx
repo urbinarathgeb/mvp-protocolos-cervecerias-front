@@ -29,7 +29,7 @@ interface AdminDashboardProps {
 const AdminDashboard = ({ userName, onLogout }: AdminDashboardProps) => {
   const [opened, { toggle }] = useDisclosure();
   const [activeTab, setActiveTab] = useState<'home' | 'create' | 'list'>(
-    'home'
+    'home',
   );
 
   const renderContent = () => {
@@ -132,7 +132,7 @@ const AdminDashboard = ({ userName, onLogout }: AdminDashboardProps) => {
         </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main>{renderContent()}</AppShell.Main>
+      <AppShell.Main w="100%">{renderContent()}</AppShell.Main>
     </AppShell>
   );
 };

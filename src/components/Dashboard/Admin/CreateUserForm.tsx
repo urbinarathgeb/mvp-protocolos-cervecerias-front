@@ -13,10 +13,14 @@ import {
 
 export const CreateUserForm = () => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    brewery_name: '',
+    brewery_email: '',
     password: '',
     confirmPassword: '',
+    address: '',
+    commune: '',
+    phone_number: '',
+    website: '',
     role: 'user',
   });
   const [loading, setLoading] = useState(false);
@@ -35,10 +39,13 @@ export const CreateUserForm = () => {
 
     // Validation
     if (
-      !formData.name ||
-      !formData.email ||
+      !formData.brewery_name ||
+      !formData.brewery_email ||
       !formData.password ||
-      !formData.confirmPassword
+      !formData.confirmPassword ||
+      !formData.address ||
+      !formData.commune ||
+      !formData.phone_number
     ) {
       setNotification({
         type: 'error',
@@ -77,10 +84,14 @@ export const CreateUserForm = () => {
           message: 'Usuario creado exitosamente.',
         });
         setFormData({
-          name: '',
-          email: '',
+          brewery_name: '',
+          brewery_email: '',
           password: '',
           confirmPassword: '',
+          address: '',
+          commune: '',
+          phone_number: '',
+          website: '',
           role: 'user',
         });
       } else {
@@ -99,7 +110,7 @@ export const CreateUserForm = () => {
   };
 
   return (
-    <Paper withBorder p="md">
+    <Paper withBorder p="md" w="100%">
       <Title order={3} mb="md">
         Agregar Nuevo Usuario
       </Title>
@@ -114,17 +125,21 @@ export const CreateUserForm = () => {
       )}
       <Stack>
         <TextInput
-          label="Nombre"
-          placeholder="Nombre del usuario"
-          value={formData.name}
-          onChange={(event) => handleChange('name', event.currentTarget.value)}
+          label="Nombre cervecería"
+          placeholder="Ej: Duff Beer"
+          value={formData.brewery_name}
+          onChange={(event) =>
+            handleChange('brewery_name', event.currentTarget.value)
+          }
           required
         />
         <TextInput
-          label="Email"
-          placeholder="correo@ejemplo.com"
-          value={formData.email}
-          onChange={(event) => handleChange('email', event.currentTarget.value)}
+          label="Email cervecería"
+          placeholder="Ej: duff@duffbeer.com"
+          value={formData.brewery_email}
+          onChange={(event) =>
+            handleChange('brewery_email', event.currentTarget.value)
+          }
           required
         />
         <PasswordInput
@@ -149,6 +164,41 @@ export const CreateUserForm = () => {
             formData.confirmPassword
               ? 'Las contraseñas no coinciden'
               : null
+          }
+        />
+        <TextInput
+          label="Dirección cervecería"
+          placeholder="Ej: Avenida Siempreviva 742"
+          value={formData.address}
+          onChange={(event) =>
+            handleChange('address', event.currentTarget.value)
+          }
+          required
+        />
+        <TextInput
+          label="Comuna cervecería"
+          placeholder="Ej: Springfield"
+          value={formData.commune}
+          onChange={(event) =>
+            handleChange('commune', event.currentTarget.value)
+          }
+          required
+        />
+        <TextInput
+          label="Teléfono cervecería"
+          placeholder="+56 9 1234 5678"
+          value={formData.phone_number}
+          onChange={(event) =>
+            handleChange('phone_number', event.currentTarget.value)
+          }
+          required
+        />
+        <TextInput
+          label="Sitio web"
+          placeholder="Sitio web"
+          value={formData.website}
+          onChange={(event) =>
+            handleChange('website', event.currentTarget.value)
           }
         />
         <Select

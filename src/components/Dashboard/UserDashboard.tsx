@@ -23,7 +23,7 @@ interface UserDashboardProps {
 const UserDashboard = ({ userName, onLogout }: UserDashboardProps) => {
   const [opened, { toggle }] = useDisclosure();
   const [activeTab, setActiveTab] = useState<'home' | 'create' | 'list'>(
-    'home'
+    'home',
   );
 
   const renderContent = () => {
