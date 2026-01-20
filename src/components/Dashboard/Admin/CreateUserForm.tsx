@@ -110,7 +110,7 @@ export const CreateUserForm = () => {
   };
 
   return (
-    <Paper withBorder p="md" w="100%">
+    <Paper withBorder p="md">
       <Title order={3} mb="md">
         Agregar Nuevo Usuario
       </Title>
