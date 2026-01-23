@@ -42,7 +42,7 @@ export const MyProtocols = () => {
           setEquipos(data);
         } else {
           console.warn(
-            'Could not fetch equipments, checking if response is empty or 404'
+            'Could not fetch equipments, checking if response is empty or 404',
           );
           // Fallback for demo if endpoint missing
           // setError('No se pudieron cargar los equipos. Verifica que el endpoint GET /api/equipos exista.');

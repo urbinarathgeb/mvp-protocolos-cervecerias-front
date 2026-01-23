@@ -13,14 +13,14 @@ import {
 } from '@mantine/core';
 import { auth } from '../../../utils/firebaseClient';
 
-interface Category {
+interface Equipment {
   id: number;
-  nombre: string;
+  name: string;
 }
 
 interface Material {
   id: number;
-  nombre: string;
+  name: string;
 }
 
 export const CreateProtocolForm = () => {
@@ -33,20 +33,21 @@ export const CreateProtocolForm = () => {
     tiene_cip: false,
   });
 
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [materials, setMaterials] = useState<Material[]>([]);
   const [loading, setLoading] = useState(false);
-  const [fetchingOptions, setFetchingOptions] = useState(true);
+  const [loadingMaterials, setLoadingMaterials] = useState(false);
+  const [fetchingEquipment, setFetchingEquipment] = useState(true);
   const [notification, setNotification] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
 
   useEffect(() => {
-    const fetchOptions = async () => {
+    const fetchEquipment = async () => {
       try {
         const token = localStorage.getItem('authToken');
-        const response = await fetch('http://localhost:3000/api/equipo/', {
+        const response = await fetch('http://localhost:3000/api/equipments/', {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -54,21 +55,51 @@ export const CreateProtocolForm = () => {
 
         if (response.ok) {
           const data = await response.json();
-          // Assuming backend returns { equipo: [], materiales: [] } based on screenshot
-          setCategories(data.equipo || []);
-          setMaterials(data.materiales || []);
+          // Assuming backend returns { equipo: [], materiales: [] }
+          setEquipment(data.equipment || []);
         } else {
-          console.error('Error fetching options');
+          console.error('Error fetching equipment');
         }
       } catch (error) {
-        console.error('Error fetching options:', error);
+        console.error('Error fetching equipment:', error);
       } finally {
-        setFetchingOptions(false);
+        setFetchingEquipment(false);
       }
     };
 
-    fetchOptions();
+    fetchEquipment();
   }, []);
+
+  useEffect(() => {
+    const fetchFilteredMaterials = async () => {
+      if (!formData.categoria_id) {
+        setMaterials([]);
+        return;
+      }
+      setLoadingMaterials(true);
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(
+          `http://localhost:3000/api/equipment/${formData.categoria_id}/materials`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          setMaterials(data);
+        } else {
+          console.error('Error fetching materials');
+        }
+      } catch (error) {
+        console.error('Error fetching materials:', error);
+      } finally {
+        setLoadingMaterials(false);
+      }
+    };
+    fetchFilteredMaterials();
+  }, [formData.categoria_id]);
 
   const handleChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -193,28 +224,37 @@ export const CreateProtocolForm = () => {
           required
         />
         <Select
-          label="Tipo de Equipo"
-          placeholder={fetchingOptions ? 'Cargando...' : 'Seleccione tipo'}
+          label="Equipo"
+          placeholder={fetchingEquipment ? 'Cargando...' : 'Seleccione equipo'}
           value={formData.categoria_id}
-          onChange={(value) => handleChange('categoria_id', value)}
-          data={categories.map((c) => ({
-            value: String(c.id),
-            label: c.nombre,
+          onChange={(value) => {
+            handleChange('categoria_id', value);
+            handleChange('material_id', '');
+          }}
+          data={equipment.map((e) => ({
+            value: String(e.id),
+            label: e.name,
           }))}
-          disabled={fetchingOptions}
+          disabled={fetchingEquipment}
           required
           allowDeselect={false}
         />
         <Select
           label="Material"
-          placeholder={fetchingOptions ? 'Cargando...' : 'Seleccione material'}
+          placeholder={
+            loadingMaterials
+              ? 'Cargando...'
+              : !formData.categoria_id
+                ? 'Primero seleccione un equipo'
+                : 'Seleccione material'
+          }
           value={formData.material_id}
           onChange={(value) => handleChange('material_id', value)}
           data={materials.map((m) => ({
             value: String(m.id),
-            label: m.nombre,
+            label: m.name,
           }))}
-          disabled={fetchingOptions}
+          disabled={!formData.categoria_id || materials.length === 0}
           required
           allowDeselect={false}
         />
