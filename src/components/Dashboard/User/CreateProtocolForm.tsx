@@ -23,21 +23,29 @@ interface Material {
   name: string;
 }
 
+interface Type {
+  id: number;
+  name: string;
+}
+
 export const CreateProtocolForm = () => {
   const [formData, setFormData] = useState({
     codigo_interno: '',
     nombre_personalizado: '',
     categoria_id: '',
     material_id: '',
+    tipo_id: '',
     volumen_litros: 0,
     tiene_cip: false,
   });
 
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [materials, setMaterials] = useState<Material[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingMaterials, setLoadingMaterials] = useState(false);
+  const [types, setTypes] = useState<Type[]>([]);
   const [fetchingEquipment, setFetchingEquipment] = useState(true);
+  const [loadingMaterials, setLoadingMaterials] = useState(false);
+  const [loadingTypes, setLoadingTypes] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [notification, setNotification] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -99,6 +107,37 @@ export const CreateProtocolForm = () => {
       }
     };
     fetchFilteredMaterials();
+  }, [formData.categoria_id]);
+
+  useEffect(() => {
+    const fetchFilteredTypes = async () => {
+      if (!formData.categoria_id) {
+        setTypes([]);
+        return;
+      }
+      setLoadingTypes(true);
+
+      try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(
+          `http://localhost:3000/api/equipment/${formData.categoria_id}/types`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          setTypes(data);
+        }
+      } catch (error) {
+        console.error('Erros fetching types:', error);
+        setTypes([]);
+      } finally {
+        setLoadingTypes(false);
+      }
+    };
+    fetchFilteredTypes();
   }, [formData.categoria_id]);
 
   const handleChange = (field: string, value: any) => {
@@ -171,6 +210,7 @@ export const CreateProtocolForm = () => {
           codigo_interno: '',
           nombre_personalizado: '',
           categoria_id: '',
+          tipo_id: '',
           material_id: '',
           volumen_litros: 0,
           tiene_cip: false,
@@ -229,6 +269,7 @@ export const CreateProtocolForm = () => {
           value={formData.categoria_id}
           onChange={(value) => {
             handleChange('categoria_id', value);
+            handleChange('tipo_id', '');
             handleChange('material_id', '');
           }}
           data={equipment.map((e) => ({
@@ -239,6 +280,23 @@ export const CreateProtocolForm = () => {
           required
           allowDeselect={false}
         />
+        {types.length > 0 && (
+          <Select
+            label="Tipo de Equipo"
+            placeholder={
+              loadingTypes ? 'Cargando tipos...' : 'Seleccione tipo de equipo'
+            }
+            value={formData.tipo_id}
+            onChange={(value) => handleChange('tipo_id', value)}
+            data={types.map((t) => ({
+              value: String(t.id),
+              label: t.name,
+            }))}
+            required
+            allowDeselect={false}
+          />
+        )}
+
         <Select
           label="Material"
           placeholder={
@@ -254,7 +312,7 @@ export const CreateProtocolForm = () => {
             value: String(m.id),
             label: m.name,
           }))}
-          disabled={!formData.categoria_id || materials.length === 0}
+          disabled={loadingMaterials || !formData.categoria_id}
           required
           allowDeselect={false}
         />
