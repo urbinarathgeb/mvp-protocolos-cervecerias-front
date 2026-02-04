@@ -1,26 +1,39 @@
 import { useState, useEffect } from 'react';
-import { Paper, Title, Text, Table, Loader, Center } from '@mantine/core';
+import {
+  Paper,
+  Title,
+  Text,
+  Table,
+  Loader,
+  Center,
+  Button,
+} from '@mantine/core';
 import { auth } from '../../../utils/firebaseClient';
 
 interface Equipo {
   id: number;
-  codigo_interno: string;
-  nombre_personalizado: string;
-  categoria_nombre?: string; // Assuming backend might send name, or we map it
-  material_nombre?: string;
-  volumen_litros: number;
+  // codigo_interno: string;
+  // nombre_personalizado: string;
+  equipment_name?: string; // Assuming backend might send name, or we map it
+  type_name?: string;
+  material_name?: string;
+  volume_liters: number;
+  //NUEVOS
+  protocol_code?: string;
+  has_cip?: boolean;
   // Raw IDs if names not sent
-  categoria_id?: number;
+  equipment_id?: number;
+  type_id?: number;
   material_id?: number;
 }
 
 export const MyProtocols = () => {
-  const [equipos, setEquipos] = useState<Equipo[]>([]);
+  const [userProtocols, setUserProtocols] = useState<Equipo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchEquipos = async () => {
+    const fetchUserProtocols = async () => {
       try {
         const token = localStorage.getItem('authToken');
         const user = auth.currentUser;
@@ -28,8 +41,8 @@ export const MyProtocols = () => {
         // Use a consistent endpoint path matching CreateProtocolForm (/api/equipo/...)
         // Passing user_id as query param as a fallback/helper for the backend
         const url = user
-          ? `http://localhost:3000/api/mis-equipos?firebase_uid=${user.uid}`
-          : 'http://localhost:3000/api/mis-equipos';
+          ? `http://localhost:3000/api/user-protocols?firebase_uid=${user.uid}`
+          : 'http://localhost:3000/api/user-protocols';
 
         const response = await fetch(url, {
           headers: {
@@ -39,14 +52,15 @@ export const MyProtocols = () => {
 
         if (response.ok) {
           const data = await response.json();
-          setEquipos(data);
+          setUserProtocols(data);
+          console.log(data);
         } else {
           console.warn(
             'Could not fetch equipments, checking if response is empty or 404',
           );
           // Fallback for demo if endpoint missing
           // setError('No se pudieron cargar los equipos. Verifica que el endpoint GET /api/equipos exista.');
-          setEquipos([]);
+          setUserProtocols([]);
         }
       } catch (err) {
         console.error(err);
@@ -56,7 +70,7 @@ export const MyProtocols = () => {
       }
     };
 
-    fetchEquipos();
+    fetchUserProtocols();
   }, []);
 
   if (loading) {
@@ -72,7 +86,7 @@ export const MyProtocols = () => {
   return (
     <Paper withBorder p="xl">
       <Title order={3} mb="md">
-        Mis Protocolos / Equipos
+        Mis Protocolos
       </Title>
 
       {error && (
@@ -81,7 +95,7 @@ export const MyProtocols = () => {
         </Text>
       )}
 
-      {equipos.length === 0 && !error ? (
+      {userProtocols.length === 0 && !error ? (
         <Text c="dimmed">
           No tienes equipos registrados o no se pudo conectar con el servidor.
         </Text>
@@ -89,29 +103,51 @@ export const MyProtocols = () => {
         <Table striped highlightOnHover withTableBorder>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>ID (Tag)</Table.Th>
-              <Table.Th>Nombre Personalizado</Table.Th>
+              <Table.Th>Código</Table.Th>
               <Table.Th>Equipo</Table.Th>
+              <Table.Th>Tipo</Table.Th>
               <Table.Th>Material</Table.Th>
-              <Table.Th>Volumen (L)</Table.Th>
+              <Table.Th>Volumen</Table.Th>
+              <Table.Th>CIP</Table.Th>
+              <Table.Th>PDF</Table.Th>
+              <Table.Th>Eliminar</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {equipos.map((equipo) => (
-              <Table.Tr key={equipo.id}>
-                <Table.Td>{equipo.codigo_interno}</Table.Td>
-                <Table.Td>{equipo.nombre_personalizado}</Table.Td>
+            {userProtocols.map((userProtocol) => (
+              <Table.Tr key={userProtocol.id}>
+                <Table.Td>{userProtocol.protocol_code}</Table.Td>
+
                 {/* 
                     Display raw IDs if names are not joined from backend. 
                     Ideally backend returns logical names (e.g. 'Fermentador') instead of ID '1'.
                 */}
+                <Table.Td>{userProtocol.equipment_name}</Table.Td>
                 <Table.Td>
-                  {equipo.categoria_nombre || equipo.categoria_id}
+                  {userProtocol.type_name ? userProtocol.type_name : '---'}
+                </Table.Td>
+                <Table.Td>{userProtocol.material_name}</Table.Td>
+                <Table.Td>
+                  {userProtocol.volume_liters === 1
+                    ? `${userProtocol.volume_liters} litro`
+                    : `${userProtocol.volume_liters} litros`}
+                </Table.Td>
+                <Table.Td>{userProtocol.has_cip ? '✅' : '❌'}</Table.Td>
+                <Table.Td>
+                  <a target="_blank" rel="noopener noreferrer">
+                    Ver
+                  </a>
                 </Table.Td>
                 <Table.Td>
-                  {equipo.material_nombre || equipo.material_id}
+                  <Button
+                    variant="outline"
+                    color="red"
+                    size="xs"
+                    // onClick={() => handleDelete(userProtocol.id)}
+                  >
+                    Eliminar
+                  </Button>
                 </Table.Td>
-                <Table.Td>{equipo.volumen_litros}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
