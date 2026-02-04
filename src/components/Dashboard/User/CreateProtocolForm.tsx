@@ -30,13 +30,11 @@ interface Type {
 
 export const CreateProtocolForm = () => {
   const [formData, setFormData] = useState({
-    codigo_interno: '',
-    nombre_personalizado: '',
-    categoria_id: '',
+    equipment_id: '',
+    type_id: '',
     material_id: '',
-    tipo_id: '',
-    volumen_litros: 0,
-    tiene_cip: false,
+    volume_liters: 0,
+    has_cip: false,
   });
 
   const [equipment, setEquipment] = useState<Equipment[]>([]);
@@ -51,6 +49,7 @@ export const CreateProtocolForm = () => {
     message: string;
   } | null>(null);
 
+  // Fetch de equipos
   useEffect(() => {
     const fetchEquipment = async () => {
       try {
@@ -78,9 +77,10 @@ export const CreateProtocolForm = () => {
     fetchEquipment();
   }, []);
 
+  // Fetch de materiales según la equipo
   useEffect(() => {
     const fetchFilteredMaterials = async () => {
-      if (!formData.categoria_id) {
+      if (!formData.equipment_id) {
         setMaterials([]);
         return;
       }
@@ -88,7 +88,7 @@ export const CreateProtocolForm = () => {
       try {
         const token = localStorage.getItem('authToken');
         const response = await fetch(
-          `http://localhost:3000/api/equipment/${formData.categoria_id}/materials`,
+          `http://localhost:3000/api/equipment/${formData.equipment_id}/materials`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -107,11 +107,12 @@ export const CreateProtocolForm = () => {
       }
     };
     fetchFilteredMaterials();
-  }, [formData.categoria_id]);
+  }, [formData.equipment_id]);
 
+  // Fetch de tipo de equipo según el equipo
   useEffect(() => {
     const fetchFilteredTypes = async () => {
-      if (!formData.categoria_id) {
+      if (!formData.equipment_id) {
         setTypes([]);
         return;
       }
@@ -120,7 +121,7 @@ export const CreateProtocolForm = () => {
       try {
         const token = localStorage.getItem('authToken');
         const response = await fetch(
-          `http://localhost:3000/api/equipment/${formData.categoria_id}/types`,
+          `http://localhost:3000/api/equipment/${formData.equipment_id}/types`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -138,22 +139,23 @@ export const CreateProtocolForm = () => {
       }
     };
     fetchFilteredTypes();
-  }, [formData.categoria_id]);
+  }, [formData.equipment_id]);
 
+  // Captura los valores de los inputs
   const handleChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Maneja el envio del formulario
   const handleSubmit = async () => {
     setLoading(true);
     setNotification(null);
 
-    // Basic Validation
+    // Validacion basica
     if (
-      !formData.codigo_interno ||
-      !formData.nombre_personalizado ||
-      !formData.categoria_id ||
-      !formData.material_id
+      !formData.equipment_id ||
+      !formData.material_id ||
+      formData.volume_liters <= 0
     ) {
       setNotification({
         type: 'error',
@@ -164,66 +166,60 @@ export const CreateProtocolForm = () => {
     }
 
     try {
-      const token = localStorage.getItem('authToken');
-      // decode token or get user data to find user_id.
-      // For now, assume backend gets it from token or we have to send it.
-      // The implementation plan assumes passing it if we have it, or backend handles it.
-      // Screenshot shows `user_id` in `req.body`.
-      // I'll try to get it from localStorage if available (often stored with token),
-      // otherwise I might need to decode the token.
-
+      const token = await auth.currentUser?.getIdToken();
       const user = auth.currentUser;
 
-      if (!user) {
+      if (!user || !token) {
         setNotification({
           type: 'error',
-          message:
-            'Usuario no autenticado. Por favor inicie sesión nuevamente.',
+          message: 'Sesión expirada. Por favor inicie sesión nuevamente.',
         });
         setLoading(false);
         return;
       }
 
       const payload = {
-        ...formData,
-        // Enviamos el UID de Firebase.
-        // NOTA: Si tu backend espera un ID numérico (SQL), el backend debe traducir este UID
-        // o obtener el ID del usuario desde el token.
+        equipment_id: parseInt(formData.equipment_id),
+        type_id: formData.type_id ? parseInt(formData.type_id) : null,
+        material_id: parseInt(formData.material_id),
+        volume_liters: formData.volume_liters,
+        has_cip: formData.has_cip,
         user_id: user.uid,
       };
 
-      const response = await fetch('http://localhost:3000/api/equipo/crear', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        'http://localhost:3000/api/create-protocol',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
         },
-        body: JSON.stringify(payload),
-      });
+      );
 
       if (response.ok || response.status === 201) {
+        const result = await response.json();
         setNotification({
           type: 'success',
-          message: 'Equipo creado exitosamente.',
+          message: `Protocolo ${result.protocol_code} creado exitosamente.`,
         });
         setFormData({
-          codigo_interno: '',
-          nombre_personalizado: '',
-          categoria_id: '',
-          tipo_id: '',
+          equipment_id: '',
+          type_id: '',
           material_id: '',
-          volumen_litros: 0,
-          tiene_cip: false,
+          volume_liters: 0,
+          has_cip: false,
         });
       } else {
         const errorData = await response.json();
         setNotification({
           type: 'error',
-          message: errorData.error || 'Error al crear equipo.',
+          message: errorData.message || 'Error al crear protocolo.',
         });
       }
     } catch (error) {
-      console.error('Error creating equipment:', error);
       setNotification({ type: 'error', message: 'Error de conexión.' });
     } finally {
       setLoading(false);
@@ -245,7 +241,7 @@ export const CreateProtocolForm = () => {
         </Notification>
       )}
       <Stack>
-        <TextInput
+        {/* <TextInput
           label="Identificador Único"
           placeholder="Ej: EQ-001"
           value={formData.codigo_interno}
@@ -253,8 +249,8 @@ export const CreateProtocolForm = () => {
             handleChange('codigo_interno', event.currentTarget.value)
           }
           required
-        />
-        <TextInput
+        /> */}
+        {/* <TextInput
           label="Nombre"
           placeholder="Nombre descriptivo"
           value={formData.nombre_personalizado}
@@ -262,14 +258,14 @@ export const CreateProtocolForm = () => {
             handleChange('nombre_personalizado', event.currentTarget.value)
           }
           required
-        />
+        /> */}
         <Select
           label="Equipo"
           placeholder={fetchingEquipment ? 'Cargando...' : 'Seleccione equipo'}
-          value={formData.categoria_id}
+          value={formData.equipment_id}
           onChange={(value) => {
-            handleChange('categoria_id', value);
-            handleChange('tipo_id', '');
+            handleChange('equipment_id', value);
+            handleChange('type_id', '');
             handleChange('material_id', '');
           }}
           data={equipment.map((e) => ({
@@ -286,8 +282,8 @@ export const CreateProtocolForm = () => {
             placeholder={
               loadingTypes ? 'Cargando tipos...' : 'Seleccione tipo de equipo'
             }
-            value={formData.tipo_id}
-            onChange={(value) => handleChange('tipo_id', value)}
+            value={formData.type_id}
+            onChange={(value) => handleChange('type_id', value)}
             data={types.map((t) => ({
               value: String(t.id),
               label: t.name,
@@ -302,7 +298,7 @@ export const CreateProtocolForm = () => {
           placeholder={
             loadingMaterials
               ? 'Cargando...'
-              : !formData.categoria_id
+              : !formData.equipment_id
                 ? 'Primero seleccione un equipo'
                 : 'Seleccione material'
           }
@@ -312,27 +308,27 @@ export const CreateProtocolForm = () => {
             value: String(m.id),
             label: m.name,
           }))}
-          disabled={loadingMaterials || !formData.categoria_id}
+          disabled={loadingMaterials || !formData.equipment_id}
           required
           allowDeselect={false}
         />
         <NumberInput
           label="Volumen (Litros)"
-          value={formData.volumen_litros}
-          onChange={(value) => handleChange('volumen_litros', value)}
+          value={formData.volume_liters}
+          onChange={(value) => handleChange('volume_liters', value)}
           min={0}
         />
         <Checkbox
           label="Sistema CIP"
-          checked={formData.tiene_cip}
+          checked={formData.has_cip}
           onChange={(event) =>
-            handleChange('tiene_cip', event.currentTarget.checked)
+            handleChange('has_cip', event.currentTarget.checked)
           }
         />
 
         <Group justify="flex-end" mt="md">
           <Button onClick={handleSubmit} loading={loading}>
-            Crear Equipo
+            Crear Protocolo
           </Button>
         </Group>
       </Stack>
