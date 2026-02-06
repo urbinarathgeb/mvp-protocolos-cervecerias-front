@@ -166,15 +166,14 @@ export const CreateProtocolForm = () => {
     }
 
     try {
-      const token = await auth.currentUser?.getIdToken();
+      const token = await auth.currentUser?.getIdToken(true);
       const user = auth.currentUser;
 
       if (!user || !token) {
         setNotification({
           type: 'error',
-          message: 'Sesión expirada. Por favor inicie sesión nuevamente.',
+          message: 'Sesión No válida o expirada.',
         });
-        setLoading(false);
         return;
       }
 
