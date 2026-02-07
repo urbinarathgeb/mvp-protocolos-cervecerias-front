@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
+  Modal,
+  Group,
   Paper,
   Title,
   Text,
@@ -8,6 +10,8 @@ import {
   Center,
   Button,
 } from '@mantine/core';
+import { PDFViewer, PDFDownloadLink } from '@react-pdf/renderer';
+import { ProtocolPDF } from '../../Protocols/ProtocolPDF';
 import { auth } from '../../../utils/firebaseClient';
 
 interface Equipo {
@@ -31,6 +35,10 @@ export const MyProtocols = () => {
   const [userProtocols, setUserProtocols] = useState<Equipo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedProtocol, setSelectedProtocol] = useState<any>(null);
+  const [steps, setSteps] = useState<any[]>([]);
+  const [modalOpened, setModalOpened] = useState(false);
+  const [loadingSteps, setLoadingSteps] = useState(false);
 
   useEffect(() => {
     const fetchUserProtocols = async () => {
@@ -73,6 +81,31 @@ export const MyProtocols = () => {
     fetchUserProtocols();
   }, []);
 
+  const handleViewProtocol = async (protocol: any) => {
+    setSteps([]);
+    setSelectedProtocol(protocol);
+    setLoadingSteps(true);
+    setModalOpened(true);
+    console.log(protocol);
+
+    try {
+      const token = localStorage.getItem('authToken');
+      const response = await fetch(
+        `http://localhost:3000/api/protocol/${protocol.equipment_id}/${protocol.material_id}/${protocol.has_cip}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setSteps(data);
+        console.log(data);
+      }
+    } catch (error) {
+      console.error('Error al obtener pasos:', error);
+    } finally {
+      setLoadingSteps(false);
+    }
+  };
+
   if (loading) {
     return (
       <Paper withBorder p="xl">
@@ -84,75 +117,115 @@ export const MyProtocols = () => {
   }
 
   return (
-    <Paper withBorder p="xl">
-      <Title order={3} mb="md">
-        Mis Protocolos
-      </Title>
+    <>
+      <Paper withBorder p="xl">
+        <Title order={3} mb="md">
+          Mis Protocolos
+        </Title>
 
-      {error && (
-        <Text c="red" mb="md">
-          {error}
-        </Text>
-      )}
+        {error && (
+          <Text c="red" mb="md">
+            {error}
+          </Text>
+        )}
 
-      {userProtocols.length === 0 && !error ? (
-        <Text c="dimmed">
-          No tienes equipos registrados o no se pudo conectar con el servidor.
-        </Text>
-      ) : (
-        <Table striped highlightOnHover withTableBorder>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Código</Table.Th>
-              <Table.Th>Equipo</Table.Th>
-              <Table.Th>Tipo</Table.Th>
-              <Table.Th>Material</Table.Th>
-              <Table.Th>Volumen</Table.Th>
-              <Table.Th>CIP</Table.Th>
-              <Table.Th>PDF</Table.Th>
-              <Table.Th>Eliminar</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {userProtocols.map((userProtocol) => (
-              <Table.Tr key={userProtocol.id}>
-                <Table.Td>{userProtocol.protocol_code}</Table.Td>
+        {userProtocols.length === 0 && !error ? (
+          <Text c="dimmed">
+            No tienes equipos registrados o no se pudo conectar con el servidor.
+          </Text>
+        ) : (
+          <Table striped highlightOnHover withTableBorder>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Código</Table.Th>
+                <Table.Th>Equipo</Table.Th>
+                <Table.Th>Tipo</Table.Th>
+                <Table.Th>Material</Table.Th>
+                <Table.Th>Volumen</Table.Th>
+                <Table.Th>CIP</Table.Th>
+                <Table.Th>PDF</Table.Th>
+                <Table.Th>Eliminar</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {userProtocols.map((userProtocol) => (
+                <Table.Tr key={userProtocol.id}>
+                  <Table.Td>{userProtocol.protocol_code}</Table.Td>
 
-                {/* 
+                  {/* 
                     Display raw IDs if names are not joined from backend. 
                     Ideally backend returns logical names (e.g. 'Fermentador') instead of ID '1'.
                 */}
-                <Table.Td>{userProtocol.equipment_name}</Table.Td>
-                <Table.Td>
-                  {userProtocol.type_name ? userProtocol.type_name : '---'}
-                </Table.Td>
-                <Table.Td>{userProtocol.material_name}</Table.Td>
-                <Table.Td>
-                  {userProtocol.volume_liters === 1
-                    ? `${userProtocol.volume_liters} litro`
-                    : `${userProtocol.volume_liters} litros`}
-                </Table.Td>
-                <Table.Td>{userProtocol.has_cip ? '✅' : '❌'}</Table.Td>
-                <Table.Td>
-                  <a target="_blank" rel="noopener noreferrer">
-                    Ver
-                  </a>
-                </Table.Td>
-                <Table.Td>
-                  <Button
-                    variant="outline"
-                    color="red"
-                    size="xs"
-                    // onClick={() => handleDelete(userProtocol.id)}
-                  >
-                    Eliminar
+                  <Table.Td>{userProtocol.equipment_name}</Table.Td>
+                  <Table.Td>
+                    {userProtocol.type_name ? userProtocol.type_name : '---'}
+                  </Table.Td>
+                  <Table.Td>{userProtocol.material_name}</Table.Td>
+                  <Table.Td>
+                    {userProtocol.volume_liters === 1
+                      ? `${userProtocol.volume_liters} litro`
+                      : `${userProtocol.volume_liters} litros`}
+                  </Table.Td>
+                  <Table.Td>{userProtocol.has_cip ? '✅' : '❌'}</Table.Td>
+                  <Table.Td>
+                    <Button
+                      variant="outline"
+                      color="blue"
+                      size="xs"
+                      onClick={() => handleViewProtocol(userProtocol)}
+                    >
+                      Ver
+                    </Button>
+                  </Table.Td>
+                  <Table.Td>
+                    <Button
+                      variant="outline"
+                      color="red"
+                      size="xs"
+                      // onClick={() => handleDelete(userProtocol.id)}
+                    >
+                      Eliminar
+                    </Button>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        )}
+      </Paper>
+      <Modal
+        opened={modalOpened}
+        onClose={() => setModalOpened(false)}
+        title="Previsualización de Protocolo"
+        size="80%" // Tamaño grande para leer bien el PDF
+      >
+        {loadingSteps ? (
+          <Center h={400}>
+            <Loader />
+          </Center>
+        ) : (
+          <>
+            <PDFViewer width="100%" height="500px" style={{ border: 'none' }}>
+              <ProtocolPDF protocol={selectedProtocol} steps={steps} />
+            </PDFViewer>
+
+            <Group justify="flex-end" mt="md">
+              <PDFDownloadLink
+                document={
+                  <ProtocolPDF protocol={selectedProtocol} steps={steps} />
+                }
+                fileName={`Protocolo_${selectedProtocol?.protocol_code}.pdf`}
+              >
+                {({ loading }) => (
+                  <Button color="blue" loading={loading}>
+                    Descargar Archivo
                   </Button>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      )}
-    </Paper>
+                )}
+              </PDFDownloadLink>
+            </Group>
+          </>
+        )}
+      </Modal>
+    </>
   );
 };
