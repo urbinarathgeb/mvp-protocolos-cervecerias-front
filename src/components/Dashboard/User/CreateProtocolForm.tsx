@@ -21,6 +21,7 @@ interface Equipment {
 interface Material {
   id: number;
   name: string;
+  concentration: number;
 }
 
 interface Type {
@@ -35,10 +36,11 @@ export const CreateProtocolForm = () => {
     material_id: '',
     volume_liters: 0,
     has_cip: false,
+    concentration: 0,
   });
 
   const [equipment, setEquipment] = useState<Equipment[]>([]);
-  const [materials, setMaterials] = useState<Material[]>([]);
+  const [materials, setMaterialsByEquipment] = useState<Material[]>([]);
   const [types, setTypes] = useState<Type[]>([]);
   const [fetchingEquipment, setFetchingEquipment] = useState(true);
   const [loadingMaterials, setLoadingMaterials] = useState(false);
@@ -81,7 +83,7 @@ export const CreateProtocolForm = () => {
   useEffect(() => {
     const fetchFilteredMaterials = async () => {
       if (!formData.equipment_id) {
-        setMaterials([]);
+        setMaterialsByEquipment([]);
         return;
       }
       setLoadingMaterials(true);
@@ -96,7 +98,7 @@ export const CreateProtocolForm = () => {
 
         if (response.ok) {
           const data = await response.json();
-          setMaterials(data);
+          setMaterialsByEquipment(data);
         } else {
           console.error('Error fetching materials');
         }
@@ -184,6 +186,7 @@ export const CreateProtocolForm = () => {
         volume_liters: formData.volume_liters,
         has_cip: formData.has_cip,
         user_id: user.uid,
+        concentration: formData.concentration,
       };
 
       const response = await fetch(
@@ -210,6 +213,7 @@ export const CreateProtocolForm = () => {
           material_id: '',
           volume_liters: 0,
           has_cip: false,
+          concentration: 0,
         });
       } else {
         const errorData = await response.json();
@@ -240,24 +244,6 @@ export const CreateProtocolForm = () => {
         </Notification>
       )}
       <Stack>
-        {/* <TextInput
-          label="Identificador Único"
-          placeholder="Ej: EQ-001"
-          value={formData.codigo_interno}
-          onChange={(event) =>
-            handleChange('codigo_interno', event.currentTarget.value)
-          }
-          required
-        /> */}
-        {/* <TextInput
-          label="Nombre"
-          placeholder="Nombre descriptivo"
-          value={formData.nombre_personalizado}
-          onChange={(event) =>
-            handleChange('nombre_personalizado', event.currentTarget.value)
-          }
-          required
-        /> */}
         <Select
           label="Equipo"
           placeholder={fetchingEquipment ? 'Cargando...' : 'Seleccione equipo'}
@@ -302,10 +288,17 @@ export const CreateProtocolForm = () => {
                 : 'Seleccione material'
           }
           value={formData.material_id}
-          onChange={(value) => handleChange('material_id', value)}
+          onChange={(value) => {
+            handleChange('material_id', value);
+            handleChange(
+              'concentration',
+              materials.find((m) => String(m.id) === value)?.concentration || 0,
+            );
+          }}
           data={materials.map((m) => ({
             value: String(m.id),
             label: m.name,
+            concentration: m.concentration,
           }))}
           disabled={loadingMaterials || !formData.equipment_id}
           required
@@ -320,9 +313,10 @@ export const CreateProtocolForm = () => {
         <Checkbox
           label="Sistema CIP"
           checked={formData.has_cip}
-          onChange={(event) =>
-            handleChange('has_cip', event.currentTarget.checked)
-          }
+          onChange={(event) => {
+            handleChange('has_cip', event.currentTarget.checked);
+            console.log(formData);
+          }}
         />
 
         <Group justify="flex-end" mt="md">

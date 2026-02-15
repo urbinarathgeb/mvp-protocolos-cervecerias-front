@@ -67,10 +67,13 @@ export const ProtocolPDF = ({
   protocol: any;
   steps: any[];
 }) => {
-  const processStepDescription = (description: string, volume: number) => {
+  const processStepDescription = (
+    description: string,
+    volume: number,
+    concentration: number,
+  ) => {
     if (!description) return '';
 
-    const concentration = 0.02; // 2%
     const cantidadKg = (volume * concentration).toFixed(2);
 
     return description
@@ -123,6 +126,7 @@ export const ProtocolPDF = ({
                   {processStepDescription(
                     step.description,
                     protocol.volume_liters,
+                    protocol.detergent_concentration,
                   )}
                 </Text>
               </View>

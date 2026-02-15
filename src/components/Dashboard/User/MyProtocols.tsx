@@ -25,6 +25,7 @@ interface Equipo {
   //NUEVOS
   protocol_code?: string;
   has_cip?: boolean;
+  concentration?: number;
   // Raw IDs if names not sent
   equipment_id?: number;
   type_id?: number;
@@ -97,7 +98,6 @@ export const MyProtocols = () => {
       if (response.ok) {
         const data = await response.json();
         setSteps(data);
-        console.log(data);
       }
     } catch (error) {
       console.error('Error al obtener pasos:', error);
@@ -143,6 +143,7 @@ export const MyProtocols = () => {
                 <Table.Th>Material</Table.Th>
                 <Table.Th>Volumen</Table.Th>
                 <Table.Th>CIP</Table.Th>
+                <Table.Th>Concentración</Table.Th>
                 <Table.Th>PDF</Table.Th>
                 <Table.Th>Eliminar</Table.Th>
               </Table.Tr>
@@ -167,6 +168,7 @@ export const MyProtocols = () => {
                       : `${userProtocol.volume_liters} litros`}
                   </Table.Td>
                   <Table.Td>{userProtocol.has_cip ? '✅' : '❌'}</Table.Td>
+                  <Table.Td>{userProtocol.concentration}</Table.Td>
                   <Table.Td>
                     <Button
                       variant="outline"
