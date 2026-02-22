@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
+  Alert,
   Modal,
   Group,
   Paper,
@@ -10,8 +11,10 @@ import {
   Center,
   Button,
 } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { PDFViewer, PDFDownloadLink } from '@react-pdf/renderer';
 import { ProtocolPDF } from '../../Protocols/ProtocolPDF';
+import { GeneralGuidePDF } from '../../Protocols/GeneralGuidePDF';
 import { auth } from '../../../utils/firebaseClient';
 
 interface Equipo {
@@ -30,6 +33,7 @@ interface Equipo {
   equipment_id?: number;
   type_id?: number;
   material_id?: number;
+  brewery_name: string;
 }
 
 export const MyProtocols = () => {
@@ -40,6 +44,9 @@ export const MyProtocols = () => {
   const [steps, setSteps] = useState<any[]>([]);
   const [modalOpened, setModalOpened] = useState(false);
   const [loadingSteps, setLoadingSteps] = useState(false);
+  const [guideOpened, { open: openGuide, close: closeGuide }] =
+    useDisclosure(false);
+  // Obtenemos el nombre de la cervecería del primer protocolo de la lista
 
   useEffect(() => {
     const fetchUserProtocols = async () => {
@@ -62,7 +69,6 @@ export const MyProtocols = () => {
         if (response.ok) {
           const data = await response.json();
           setUserProtocols(data);
-          console.log(data);
         } else {
           console.warn(
             'Could not fetch equipments, checking if response is empty or 404',
@@ -129,6 +135,32 @@ export const MyProtocols = () => {
           </Text>
         )}
 
+        {/* GUIA DE LIMPIEZA Y DESINFECCION */}
+        <Alert variant="light" color="blue" title="Guía de Referencia">
+          <Group justify="space-between">
+            <Text size="sm">
+              Consulte la Guía General de Limpieza y Desinfección para conocer
+              las pautas sanitarias globales de la planta.
+            </Text>
+            <Button variant="outline" size="xs" onClick={openGuide}>
+              Ver Guía General
+            </Button>
+          </Group>
+        </Alert>
+
+        {/* MODAL PARA LA GUÍA GENERAL */}
+        <Modal
+          opened={guideOpened}
+          onClose={closeGuide}
+          title="Guía General de Limpieza"
+          size="70%"
+        >
+          <PDFViewer width="100%" height="500px">
+            <GeneralGuidePDF brewery_name={userProtocols[0].brewery_name} />
+          </PDFViewer>
+        </Modal>
+
+        {/* TABLA */}
         {userProtocols.length === 0 && !error ? (
           <Text c="dimmed">
             No tienes equipos registrados o no se pudo conectar con el servidor.

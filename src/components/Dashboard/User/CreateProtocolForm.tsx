@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  TextInput,
+  // TextInput,
   NumberInput,
   Select,
   Checkbox,
@@ -157,7 +157,7 @@ export const CreateProtocolForm = () => {
     if (
       !formData.equipment_id ||
       !formData.material_id ||
-      formData.volume_liters <= 0
+      formData.volume_liters < 0
     ) {
       setNotification({
         type: 'error',
