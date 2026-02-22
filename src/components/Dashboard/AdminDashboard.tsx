@@ -7,12 +7,12 @@ import {
   Title,
   Text,
   Box,
-  ThemeIcon,
   ScrollArea,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconHome,
+  IconMessageCircleQuestion,
   IconUserPlus,
   IconUsers,
   IconLogout,
@@ -20,6 +20,7 @@ import {
 import { AdminHome } from './Admin/AdminHome';
 import { CreateUserForm } from './Admin/CreateUserForm';
 import { UsersList } from './Admin/UsersList';
+import { TicketsInbox } from './Admin/TicketsInbox';
 
 interface AdminDashboardProps {
   userName: string;
@@ -28,9 +29,9 @@ interface AdminDashboardProps {
 
 const AdminDashboard = ({ userName, onLogout }: AdminDashboardProps) => {
   const [opened, { toggle }] = useDisclosure();
-  const [activeTab, setActiveTab] = useState<'home' | 'create' | 'list'>(
-    'home',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'home' | 'create' | 'list' | 'tickets'
+  >('home');
 
   const renderContent = () => {
     switch (activeTab) {
@@ -40,6 +41,8 @@ const AdminDashboard = ({ userName, onLogout }: AdminDashboardProps) => {
         return <CreateUserForm />;
       case 'list':
         return <UsersList />;
+      case 'tickets':
+        return <TicketsInbox />;
       default:
         return <AdminHome />;
     }
@@ -115,6 +118,19 @@ const AdminDashboard = ({ userName, onLogout }: AdminDashboardProps) => {
               toggle();
             }}
             variant="light"
+          />
+          <NavLink
+            label="Tickets"
+            leftSection={
+              <IconMessageCircleQuestion size={16} stroke={1.5} />
+            }
+            active={activeTab === 'tickets'}
+            onClick={() => {
+              setActiveTab('tickets');
+              toggle();
+            }}
+            variant="light"
+            mt="xs"
           />
         </AppShell.Section>
 

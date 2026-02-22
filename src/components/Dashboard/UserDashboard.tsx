@@ -10,10 +10,17 @@ import {
   ScrollArea,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconHome, IconFlask, IconLogout, IconPlus } from '@tabler/icons-react';
+import {
+  IconHome,
+  IconFlask,
+  IconLogout,
+  IconPlus,
+  IconMessageCircleQuestion,
+} from '@tabler/icons-react';
 import { UserHome } from './User/UserHome';
 import { CreateProtocolForm } from './User/CreateProtocolForm';
 import { MyProtocols } from './User/MyProtocols';
+import { SupportTicketForm } from './User/SupportTicketForm';
 
 interface UserDashboardProps {
   userName: string;
@@ -22,9 +29,9 @@ interface UserDashboardProps {
 
 const UserDashboard = ({ userName, onLogout }: UserDashboardProps) => {
   const [opened, { toggle }] = useDisclosure();
-  const [activeTab, setActiveTab] = useState<'home' | 'create' | 'list'>(
-    'home',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'home' | 'create' | 'list' | 'support'
+  >('home');
 
   const renderContent = () => {
     switch (activeTab) {
@@ -34,6 +41,8 @@ const UserDashboard = ({ userName, onLogout }: UserDashboardProps) => {
         return <CreateProtocolForm />;
       case 'list':
         return <MyProtocols />;
+      case 'support':
+        return <SupportTicketForm />;
       default:
         return <UserHome />;
     }
@@ -102,6 +111,17 @@ const UserDashboard = ({ userName, onLogout }: UserDashboardProps) => {
             active={activeTab === 'create'}
             onClick={() => {
               setActiveTab('create');
+              toggle();
+            }}
+            variant="light"
+            mb="xs"
+          />
+          <NavLink
+            label="Soporte"
+            leftSection={<IconMessageCircleQuestion size={16} stroke={1.5} />}
+            active={activeTab === 'support'}
+            onClick={() => {
+              setActiveTab('support');
               toggle();
             }}
             variant="light"
