@@ -156,7 +156,11 @@ export const MyProtocols = () => {
           size="70%"
         >
           <PDFViewer width="100%" height="500px">
-            <GeneralGuidePDF brewery_name={userProtocols[0].brewery_name} />
+            <GeneralGuidePDF
+              brewery_name={
+                userProtocols.length > 0 ? userProtocols[0].brewery_name : ''
+              }
+            />
           </PDFViewer>
         </Modal>
 
