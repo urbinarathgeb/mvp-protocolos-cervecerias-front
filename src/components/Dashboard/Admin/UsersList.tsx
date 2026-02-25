@@ -39,7 +39,7 @@ export const UsersList = () => {
   const fetchUsers = async () => {
     try {
       const token = localStorage.getItem('authToken');
-      const response = await fetch('http://localhost:3000/api/users', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/users`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -79,7 +79,7 @@ export const UsersList = () => {
     try {
       const token = localStorage.getItem('authToken');
       const response = await fetch(
-        `http://localhost:3000/api/users/${userToDelete.id}`,
+        `${import.meta.env.VITE_API_URL}/api/users/${userToDelete.id}`,
         {
           method: 'DELETE',
           headers: {

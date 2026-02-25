@@ -8,7 +8,6 @@ import {
   Text,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { MantineLogo } from '@mantinex/mantine-logo';
 import { Link } from 'react-router-dom';
 import classes from './Navbar.module.css';
 import duffBeer from '../../assets/duff-beer.svg';

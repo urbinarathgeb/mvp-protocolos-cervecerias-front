@@ -66,7 +66,7 @@ export const SupportTicketForm = () => {
         throw new Error('Sesión no válida o expirada.');
       }
 
-      const response = await fetch('http://localhost:3000/api/my-tickets', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/my-tickets`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -146,7 +146,7 @@ export const SupportTicketForm = () => {
         user_email: user.email,
       };
 
-      const response = await fetch('http://localhost:3000/api/tickets', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/tickets`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

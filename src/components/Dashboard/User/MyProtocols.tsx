@@ -57,8 +57,8 @@ export const MyProtocols = () => {
         // Use a consistent endpoint path matching CreateProtocolForm (/api/equipo/...)
         // Passing user_id as query param as a fallback/helper for the backend
         const url = user
-          ? `http://localhost:3000/api/user-protocols?firebase_uid=${user.uid}`
-          : 'http://localhost:3000/api/user-protocols';
+          ? `${import.meta.env.VITE_API_URL}/api/user-protocols?firebase_uid=${user.uid}`
+          : `${import.meta.env.VITE_API_URL}/api/user-protocols`;
 
         const response = await fetch(url, {
           headers: {
@@ -98,7 +98,7 @@ export const MyProtocols = () => {
     try {
       const token = localStorage.getItem('authToken');
       const response = await fetch(
-        `http://localhost:3000/api/protocol/${protocol.equipment_id}/${protocol.material_id}/${protocol.has_cip}`,
+        `${import.meta.env.VITE_API_URL}/api/protocol/${protocol.equipment_id}/${protocol.material_id}/${protocol.has_cip}`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
       if (response.ok) {

@@ -84,7 +84,7 @@ export const TicketsInbox = () => {
       const token = localStorage.getItem('authToken');
       if (!token) throw new Error('No hay sesión activa.');
 
-      const response = await fetch('http://localhost:3000/api/tickets', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/tickets`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -170,7 +170,7 @@ export const TicketsInbox = () => {
       if (statusChanged) payload.status = selectedStatus;
 
       const response = await fetch(
-        `http://localhost:3000/api/tickets/${selectedTicket.id}/status`,
+        `${import.meta.env.VITE_API_URL}/api/tickets/${selectedTicket.id}/status`,
         {
           method: 'PATCH',
           headers: {

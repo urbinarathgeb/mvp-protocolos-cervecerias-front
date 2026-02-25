@@ -1,4 +1,3 @@
-import React from 'react';
 import { Page, View, Text } from '@react-pdf/renderer';
 import { globalStyles as s } from './GuideStyles.tsx';
 import BulletItem from './components/BulletItem';

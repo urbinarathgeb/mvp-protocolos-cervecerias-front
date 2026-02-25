@@ -20,7 +20,7 @@ const Dashboard = () => {
       }
 
       try {
-        const response = await fetch('http://localhost:3000/api/user', {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/user`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

@@ -6,9 +6,10 @@ import Hero from './components/Hero/Hero';
 import Footer from './components/Footer/Footer';
 import ContactUs from './components/ContactUs/ContactUs';
 import { Route, Routes, Navigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
 
 // Componente para proteger la ruta
-const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
+const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   // Verifica si el token existe en el almacenamiento local
   const isAuthenticated = localStorage.getItem('authToken');
 

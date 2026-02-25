@@ -56,7 +56,7 @@ export const CreateProtocolForm = () => {
     const fetchEquipment = async () => {
       try {
         const token = localStorage.getItem('authToken');
-        const response = await fetch('http://localhost:3000/api/equipments/', {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/equipments/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -90,7 +90,7 @@ export const CreateProtocolForm = () => {
       try {
         const token = localStorage.getItem('authToken');
         const response = await fetch(
-          `http://localhost:3000/api/equipment/${formData.equipment_id}/materials`,
+          `${import.meta.env.VITE_API_URL}/api/equipment/${formData.equipment_id}/materials`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -123,7 +123,7 @@ export const CreateProtocolForm = () => {
       try {
         const token = localStorage.getItem('authToken');
         const response = await fetch(
-          `http://localhost:3000/api/equipment/${formData.equipment_id}/types`,
+          `${import.meta.env.VITE_API_URL}/api/equipment/${formData.equipment_id}/types`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -190,7 +190,7 @@ export const CreateProtocolForm = () => {
       };
 
       const response = await fetch(
-        'http://localhost:3000/api/create-protocol',
+        `${import.meta.env.VITE_API_URL}/api/create-protocol`,
         {
           method: 'POST',
           headers: {
