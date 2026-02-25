@@ -181,12 +181,12 @@ export const CreateProtocolForm = () => {
 
       const payload = {
         equipment_id: parseInt(formData.equipment_id),
-        type_id: formData.type_id ? parseInt(formData.type_id) : null,
+        type_id: formData.type_id && formData.type_id !== '' ? parseInt(formData.type_id) : null,
         material_id: parseInt(formData.material_id),
-        volume_liters: formData.volume_liters,
+        volume_liters: formData.volume_liters || 0,
         has_cip: formData.has_cip,
         user_id: user.uid,
-        concentration: formData.concentration,
+        concentration: formData.concentration || 0,
       };
 
       const response = await fetch(
