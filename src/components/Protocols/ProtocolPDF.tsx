@@ -73,11 +73,14 @@ export const ProtocolPDF = ({
   ) => {
     if (!description) return '';
 
-    const cantidadKg = (volume * concentration).toFixed(2);
 
+    //volume = volume * 0.3
+    const solutionVolume = volume * 0.3;
+    const cantidadKg = (solutionVolume * concentration).toFixed(2);
+// volumen * 0,3 * concentración
     return description
       .replace('{{cantidad}}', cantidadKg)
-      .replace('{{volumen}}', volume.toString());
+      .replace('{{volumen}}', solutionVolume.toString());
   };
   return (
     <Document>
