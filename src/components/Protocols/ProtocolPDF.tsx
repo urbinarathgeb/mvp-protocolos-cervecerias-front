@@ -125,7 +125,7 @@ export const ProtocolPDF = ({
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>PASOS DEL PROCEDIMIENTO</Text>
+        <Text style={styles.sectionTitle}>PROCEDIMIENTO</Text>
 
         {/* Listado de Pasos */}
         <View>
