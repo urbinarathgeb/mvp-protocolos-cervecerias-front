@@ -66,18 +66,28 @@ export const ProtocolPDF = ({
   protocol: any;
   steps: any[];
 }) => {
+  const toNumber = (value: unknown) => {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+    if (typeof value === 'string') {
+      const normalized = value.replace(',', '.').trim();
+      const parsed = Number.parseFloat(normalized);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+    return 0;
+  };
+
   const processStepDescription = (
     description: string,
-    volume: number,
-    concentration: number,
+    volume: unknown,
+    concentration: unknown,
   ) => {
     if (!description) return '';
 
+    const volumeValue = toNumber(volume);
+    const concentrationValue = toNumber(concentration);
+    const solutionVolume = volumeValue * 0.3;
+    const cantidadKg = (solutionVolume * concentrationValue).toFixed(2);
 
-    //volume = volume * 0.3
-    const solutionVolume = volume * 0.3;
-    const cantidadKg = (solutionVolume * concentration).toFixed(2);
-// volumen * 0,3 * concentración
     return description
       .replace('{{cantidad}}', cantidadKg)
       .replace('{{volumen}}', solutionVolume.toString());
@@ -128,7 +138,7 @@ export const ProtocolPDF = ({
                   {processStepDescription(
                     step.description,
                     protocol.volume_liters,
-                    protocol.detergent_concentration,
+                    protocol.detergent_concentration ?? protocol.concentration,
                   )}
                 </Text>
               </View>
