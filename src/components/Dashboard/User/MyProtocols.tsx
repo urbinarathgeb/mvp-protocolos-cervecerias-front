@@ -112,6 +112,35 @@ export const MyProtocols = () => {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    if (!window.confirm('¿Estás seguro de que deseas eliminar este protocolo?')) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('authToken');
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/delete-protocol/${id}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (response.ok) {
+        setUserProtocols((prev) => prev.filter((p) => p.id !== id));
+      } else {
+        const errorData = await response.json();
+        alert(errorData.error || 'Error al eliminar el protocolo');
+      }
+    } catch (error) {
+      console.error('Error al eliminar protocolo:', error);
+      alert('Error de conexión al eliminar el protocolo.');
+    }
+  };
+
   if (loading) {
     return (
       <Paper withBorder p="xl">
@@ -179,7 +208,6 @@ export const MyProtocols = () => {
                 <Table.Th>Material</Table.Th>
                 <Table.Th>Volumen</Table.Th>
                 <Table.Th>CIP</Table.Th>
-                <Table.Th>Concentración</Table.Th>
                 <Table.Th>PDF</Table.Th>
                 <Table.Th>Eliminar</Table.Th>
               </Table.Tr>
@@ -220,7 +248,7 @@ export const MyProtocols = () => {
                       variant="outline"
                       color="red"
                       size="xs"
-                      // onClick={() => handleDelete(userProtocol.id)}
+                      onClick={() => handleDelete(userProtocol.id)}
                     >
                       Eliminar
                     </Button>
